@@ -8,9 +8,9 @@ subaddress separator and requires Thunderbird 137 or newer.
 
 An example:
 
-1. You primary mail address is tim@mymail.tld
-2. You receive a mail to the subaddress tim+mailinglists@mymail.tld
-3. When you reply to this mail the sender is set to tim+mailinglists@mymail.tld by this Add-on
+1. You primary mail address is user@example.org
+2. You receive a mail to the subaddress user+mailinglists@example.org
+3. When you reply to this mail the sender is set to user+mailinglists@example.org by this Add-on
 
 ## Permissions
 
