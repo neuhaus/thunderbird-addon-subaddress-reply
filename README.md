@@ -11,23 +11,6 @@ An example:
 2. You receive a mail to the subaddress tim+mailinglists@mymail.tld
 3. When you reply to this mail the sender is set to tim+mailinglists@mymail.tld by this Add-on
 
-## What is a subaddress?
-
-Mail software like [Postfix](https://www.postfix.org/postconf.5.html#recipient_delimiter) 
-or [qmail](http://cr.yp.to/qmail.html) or providers like
-[Gmail](https://support.google.com/a/users/answer/9308648?hl=en) allow the usage of so called subaddresses.
-
-This means you can add suffixes to your primary mail address and get an unlimited amount of mail addresses.
-
-Postfix or Gmail use `+` as a separator by default, qmail uses `-`.
-
-This means when your primary address is tim@mymail.tld you will also receive mails that are send
-to tim+mailinglists@mymail.tld or tim+shopping@mymail.tld.
-
-This allows you to filter emails depending on the recipient to which they are sent. I also allows you to
-track if a company is giving your email address to third parties when you embed the company's name
-in your mail address e.g. tim+a-company@mymail.tld
-
 ## Permissions
 
 These permissions are required by the Add-on for these reasons:
