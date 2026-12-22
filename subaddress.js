@@ -7,6 +7,17 @@ function formatDisplayName(name) {
         : name;
 }
 
+function splitAddress(address) {
+    const separatorIndex = address.lastIndexOf("@");
+    if (separatorIndex < 1 || separatorIndex === address.length - 1) {
+        return null;
+    }
+    return {
+        local: address.slice(0, separatorIndex),
+        domain: address.slice(separatorIndex + 1)
+    };
+}
+
 export function buildNewFrom(address, name) {
     if (!name) {
         return address;
@@ -14,18 +25,30 @@ export function buildNewFrom(address, name) {
     return formatDisplayName(name) + " <" + address + ">";
 }
 
-export function parseAddress(header) {
+export async function parseAddress(header) {
     if (typeof header !== "string") {
         return null;
     }
-    const addresses = globalThis.emailAddresses.parseAddressList(header);
+    const addresses = await messenger.messengerUtilities.parseMailboxString(header);
     if (!addresses || !addresses.length) {
         return null;
     }
-    return addresses[0];
+    const mailbox = addresses.find((part) => part.email);
+    if (!mailbox || !mailbox.email) {
+        return null;
+    }
+    const addressParts = splitAddress(mailbox.email);
+    if (!addressParts) {
+        return null;
+    }
+    return {
+        name: mailbox.name,
+        address: mailbox.email,
+        ...addressParts
+    };
 }
 
-export function extractRecipientAddresses(message) {
+export async function extractRecipientAddresses(message) {
     const allRecipients = [
         ...(message.recipients || []),
         ...(message.ccList || []),
@@ -33,7 +56,7 @@ export function extractRecipientAddresses(message) {
     ];
     const allAddresses = [];
     for (const recipient of allRecipients) {
-        const addressParts = parseAddress(recipient);
+        const addressParts = await parseAddress(recipient);
         if (addressParts && addressParts.address) {
             allAddresses.push(addressParts);
         }
@@ -67,13 +90,13 @@ export function detectSubaddress(identityAddress, originalRecipients) {
     return match ? match.address : null;
 }
 
-export function resolveReplyFrom(composeDetails, originalMessage) {
-    const composeFrom = parseAddress(composeDetails.from);
+export async function resolveReplyFrom(composeDetails, originalMessage) {
+    const composeFrom = await parseAddress(composeDetails.from);
     if (!composeFrom || !composeFrom.address) {
         return null;
     }
 
-    const originalRecipients = extractRecipientAddresses(originalMessage);
+    const originalRecipients = await extractRecipientAddresses(originalMessage);
     const composeAddress = composeFrom.address.toLowerCase();
     if (originalRecipients.some((recipient) => recipient.address.toLowerCase() === composeAddress)) {
         return null;

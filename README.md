@@ -3,7 +3,7 @@
 This Thunderbird Add-on handles replying to a messages that were sent to a
 [subaddess](https://en.wikipedia.org/wiki/Email_address#Subaddressing).
 
-It requires Thunderbird 128 or newer.
+It requires Thunderbird 137 or newer.
 
 An example:
 

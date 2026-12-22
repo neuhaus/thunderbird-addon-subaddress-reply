@@ -23,7 +23,7 @@ async function handleTabCreation(tab) {
         return;
     }
 
-    const newFrom = resolveReplyFrom(composeDetails, originalMessage);
+    const newFrom = await resolveReplyFrom(composeDetails, originalMessage);
     if (!newFrom) {
         return;
     }
