@@ -1,14 +1,12 @@
-function escapeRegExp(string) {
-    // Source: https://stackoverflow.com/a/6969486
-    // $& means the whole matched string
-    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 function buildNewFrom(address, name) {
     if (!name) {
         return address;
     }
-    return name + " <" + address + ">";
+    const needsQuoting = /[()<>\[\]:;@\\,."]/.test(name) || /^\s|\s$/.test(name);
+    const displayName = needsQuoting
+        ? '"' + name.replace(/([\\"])/g, '\\$1') + '"'
+        : name;
+    return displayName + " <" + address + ">";
 }
 
 function extractAddressPartsFromHeader(header) {
@@ -38,13 +36,30 @@ function extractRecipientMailAddresses(message) {
 
 
 function detectSubaddress(identityMail, relatedRecipients) {
-    const identityMailParts = identityMail.split('@');
-    const identityMailUser = escapeRegExp(identityMailParts[0]);
-    const identityMailDomain = escapeRegExp(identityMailParts[1]);
-    const subaddressRegex = new RegExp(identityMailUser + "[\-+].+@" + identityMailDomain, "i");
+    const identitySeparatorIndex = identityMail.lastIndexOf('@');
+    if (identitySeparatorIndex < 1) {
+        return undefined;
+    }
+
+    const identityLocal = identityMail.slice(0, identitySeparatorIndex).toLowerCase();
+    const identityDomain = identityMail.slice(identitySeparatorIndex + 1).toLowerCase();
 
     return relatedRecipients.find((possibleSubaddress) => {
-        return possibleSubaddress.match(subaddressRegex);
+        const candidateSeparatorIndex = possibleSubaddress.lastIndexOf('@');
+        if (candidateSeparatorIndex < 1) {
+            return false;
+        }
+
+        const candidateLocal = possibleSubaddress.slice(0, candidateSeparatorIndex).toLowerCase();
+        const candidateDomain = possibleSubaddress.slice(candidateSeparatorIndex + 1).toLowerCase();
+        if (candidateDomain !== identityDomain) {
+            return false;
+        }
+
+        return ['+', '-'].some((delimiter) => {
+            const prefix = identityLocal + delimiter;
+            return candidateLocal.startsWith(prefix) && candidateLocal.length > prefix.length;
+        });
     });
 }
 
@@ -57,7 +72,7 @@ async function handleTabCreation(tab) {
     if (composeDetails.type !== "reply") {
         return;
     }
-    if (!composeDetails.relatedMessageId) {
+    if (composeDetails.relatedMessageId == null) {
         return;
     }
 
@@ -74,7 +89,8 @@ async function handleTabCreation(tab) {
     const relatedRecipients = extractRecipientMailAddresses(relatedMessage);
 
     // If message was sent to original mail address we do not need to look for subaddresses.
-    if (relatedRecipients.includes(originalFrom.address)) {
+    const originalAddress = originalFrom.address.toLowerCase();
+    if (relatedRecipients.some(address => address.toLowerCase() === originalAddress)) {
         return;
     }
 
