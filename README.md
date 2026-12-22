@@ -1,7 +1,7 @@
 # Subaddress Reply
 
 This Thunderbird Add-on handles replying to a messages that were sent to a
-[subaddess](https://en.wikipedia.org/wiki/Email_address#Subaddressing).
+[subaddress](https://en.wikipedia.org/wiki/Email_address#Sub-addressing).
 
 It requires Thunderbird 137 or newer.
 
