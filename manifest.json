@@ -11,9 +11,9 @@
         }
     },
     "icons": {
-        "64": "images/internet.png",
-        "32": "images/internet-32px.png",
-        "16": "images/internet-16px.png"
+        "64": "images/internet.svg",
+        "32": "images/internet.svg",
+        "16": "images/internet.svg"
     },
     "background": {
         "scripts": [
