@@ -3,7 +3,8 @@
 This Thunderbird Add-on handles replying to a messages that were sent to a
 [subaddress](https://en.wikipedia.org/wiki/Email_address#Sub-addressing).
 
-It requires Thunderbird 137 or newer.
+It works with both `+` (typically used in postfix, gmail) and `-` (qmail) as the 
+subaddress separator and requires Thunderbird 137 or newer.
 
 An example:
 
