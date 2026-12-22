@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Reply with subaddress",
     "description": "Sets from address of replies to original recipient",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "author": "Alexander Stehlik",
     "browser_specific_settings": {
         "gecko": {
